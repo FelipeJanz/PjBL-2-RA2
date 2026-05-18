@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Servidor HTTPS &mdash; Segurança da Informação</title>
+  <style>
+    /* ── Reset & Base ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --verde:      #2ecc71;
+      --verde-esc:  #1a9e52;
+      --azul:       #2c3e7a;
+      --azul-claro: #3b5bdb;
+      --cinza-bg:   #f4f6fb;
+      --cinza-card: #ffffff;
+      --texto:      #1e2030;
+      --texto-sub:  #6b7280;
+      --borda:      #e2e8f0;
+      --sombra:     0 4px 24px rgba(44,62,122,0.10);
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--cinza-bg);
+      color: var(--texto);
+      min-height: 100vh;
+      padding: 40px 16px 60px;
+    }
+
+    /* ── Layout central ────────────────────────────────────────────── */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* ── Header ────────────────────────────────────────────────────── */
+    .header {
+      background: linear-gradient(135deg, var(--azul) 0%, var(--azul-claro) 100%);
+      color: white;
+      border-radius: 16px;
+      padding: 36px 40px;
+      box-shadow: var(--sombra);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    .icone-cadeado {
+      font-size: 2.8rem;
+      line-height: 1;
+    }
+
+    .header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .header .subtitulo {
+      font-size: 0.95rem;
+      opacity: 0.80;
+      margin-top: 4px;
+    }
+
+    /* ── Badge HTTPS ativo ─────────────────────────────────────────── */
+    .badge-https {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--verde);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+
+    /* ── Cards ─────────────────────────────────────────────────────── */
+    .card {
+      background: var(--cinza-card);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 30px 32px;
+      box-shadow: var(--sombra);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--azul);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--cinza-bg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Tabela de certificado ─────────────────────────────────────── */
+    .tabela-cert {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .tabela-cert tr:not(:last-child) td {
+      border-bottom: 1px solid var(--borda);
+    }
+
+    .tabela-cert td {
+      padding: 10px 6px;
+      vertical-align: top;
+    }
+
+    .tabela-cert td:first-child {
+      color: var(--texto-sub);
+      font-weight: 500;
+      width: 42%;
+      white-space: nowrap;
+    }
+
+    .tabela-cert td:last-child {
+      font-family: 'Courier New', monospace;
+      font-weight: 600;
+      color: var(--texto);
+    }
+
+    /* ── Lista de importância ──────────────────────────────────────── */
+    .lista-importancia {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lista-importancia li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .lista-importancia .emoji {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .lista-importancia strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* ── Grid de equipe ────────────────────────────────────────────── */
+    .grid-equipe {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .aluno-card {
+      background: var(--cinza-bg);
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .aluno-card .aluno-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .aluno-card .aluno-nome {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--texto);
+    }
+
+    .aluno-card .aluno-ra {
+      font-size: 0.8rem;
+      color: var(--texto-sub);
+      margin-top: 2px;
+    }
+
+    /* ── Footer ────────────────────────────────────────────────────── */
+    .footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--texto-sub);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-top">
+        <span class="icone-cadeado">&#128274;</span>
+        <div>
+          <h1>Meu Primeiro Servidor HTTPS</h1>
+          <p class="subtitulo">Projeto PjBL &mdash; Segurança da Informação</p>
+        </div>
+      </div>
+      <div class="badge-https">
+        &#9989;&nbsp; Conexão Segura &mdash; HTTPS Funcionando!
+      </div>
+    </div>
+
+    <!-- Informações do Certificado -->
+    <div class="card">
+      <h2>&#128196; Informações do Certificado</h2>
+      <table class="tabela-cert">
+        <tr>
+          <td>Proprietário (CN)</td>
+          <td>localhost</td>
+        </tr>
+        <tr>
+          <td>Emissor (Issuer)</td>
+          <td>localhost &mdash; Autoassinado</td>
+        </tr>
+        <tr>
+          <td>Organização</td>
+          <td>MinhaFaculdade</td>
+        </tr>
+        <tr>
+          <td>País</td>
+          <td>BR (Brasil)</td>
+        </tr>
+        <tr>
+          <td>Algoritmo da Chave</td>
+          <td>RSA 2048 bits</td>
+        </tr>
+        <tr>
+          <td>Protocolo</td>
+          <td>TLS (HTTPS)</td>
+        </tr>
+        <tr>
+          <td>Validade</td>
+          <td>365 dias</td>
+        </tr>
+        <tr>
+          <td>Porta</td>
+          <td>8443</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Por que HTTPS é importante -->
+    <div class="card">
+      <h2>&#128737; Por que HTTPS é Importante?</h2>
+      <ul class="lista-importancia">
+        <li>
+          <span class="emoji">&#128274;</span>
+          <div>
+            <strong>Criptografia de dados</strong>
+            Todas as informações trocadas entre o navegador e o servidor ficam cifradas,
+            impedindo que terceiros as interceptem.
+          </div>
+        </li>
+        <li>
+          <span class="emoji">&#128737;</span>
+          <div>
+            <strong>Proteção contra ataques</strong>
+            Evita ataques do tipo "man-in-the-middle", onde alguém tenta espionar
+            ou alterar os dados em trânsito.
+          </div>
+        </li>
+        <li>
+          <span class="emoji">&#9989;</span>
+          <div>
+            <strong>Cadeado verde no navegador</strong>
+            Indica ao usuário que a conexão é confiável e que o site é autêntico.
+          </div>
+        </li>
+        <li>
+          <span class="emoji">&#128272;</span>
+          <div>
+            <strong>Senhas e dados sensíveis protegidos</strong>
+            Formulários de login, cartões de crédito e dados pessoais nunca trafegam
+            em texto simples.
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Equipe -->
+    <div class="card">
+      <h2>&#128101; Nossa Equipe</h2>
+      <div class="grid-equipe">
+        <div class="aluno-card">
+          <div class="aluno-icon">&#128100;</div>
+          <div class="aluno-nome">Aluno 1</div>
+          <div class="aluno-ra">RA: XXXXX</div>
+        </div>
+        <div class="aluno-card">
+          <div class="aluno-icon">&#128100;</div>
+          <div class="aluno-nome">Aluno 2</div>
+          <div class="aluno-ra">RA: XXXXX</div>
+        </div>
+        <div class="aluno-card">
+          <div class="aluno-icon">&#128100;</div>
+          <div class="aluno-nome">Aluno 3</div>
+          <div class="aluno-ra">RA: XXXXX</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+  <p class="footer">
+    Projeto PjBL &mdash; Segurança da Informação &mdash;
+    Servidor rodando em <code>https://localhost:8443</code>
+  </p>
+</body>
+</html>
